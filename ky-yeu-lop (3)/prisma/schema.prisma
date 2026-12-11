@@ -1,0 +1,75 @@
+// Kỷ Yếu Lớp — Prisma schema (PostgreSQL)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Thành viên lớp
+model Member {
+  id         String        @id @default(cuid())
+  name       String
+  nickname   String?
+  quote      String?
+  bio        String?
+  avatar     String?
+  avatarBlur String?
+  order      Int           @default(0)
+  createdAt  DateTime      @default(now())
+  photos     MemberPhoto[]
+
+  @@index([order])
+}
+
+// Ảnh cá nhân của từng thành viên
+model MemberPhoto {
+  id        String   @id @default(cuid())
+  url       String
+  blur      String?
+  caption   String?
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([memberId])
+}
+
+// Ảnh album chung của lớp
+model ClassPhoto {
+  id         String   @id @default(cuid())
+  url        String
+  blur       String?
+  caption    String?
+  uploadedBy String?
+  createdAt  DateTime @default(now())
+}
+
+// Mốc thời gian "Chuyện của lớp"
+model TimelineEvent {
+  id        String   @id @default(cuid())
+  date      DateTime
+  title     String
+  desc      String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([date])
+}
+
+// Lời nhắn "Nhắn gửi"
+model Wish {
+  id        String   @id @default(cuid())
+  text      String
+  author    String?
+  createdAt DateTime @default(now())
+}
+
+// Cấu hình (tên lớp, năm học, ảnh tập thể, logo…)
+model Setting {
+  key   String @id
+  value String?
+}
